@@ -2,13 +2,17 @@ package websocket
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"html"
+	"io"
 	"log"
+	"net"
 	"net/http"
 	"time"
 	"uuid"
 
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 	"github.com/grantfbarnes/card-judge/auth"
 	"github.com/grantfbarnes/card-judge/database"
 )
@@ -17,11 +21,11 @@ const (
 	// Time allowed to write a message to the peer.
 	writeWait = 10 * time.Second
 
-	// Time allowed to read the next pong message from the peer.
-	pongWait = 60 * time.Second
+	// Time allowed to receive a pong after sending a ping.
+	pongWait = 10 * time.Second
 
-	// Send pings to peer with this period. Must be less than pongWait.
-	pingPeriod = (pongWait * 9) / 10
+	// Send pings to peer with this period.
+	pingPeriod = 54 * time.Second
 
 	// Maximum message size allowed from peer.
 	maxMessageSize = 2048
@@ -35,13 +39,6 @@ var (
 	space   = []byte{' '}
 )
 
-var upgrader = websocket.Upgrader{
-	ReadBufferSize:  1024,
-	WriteBufferSize: 1024,
-}
-
-var lobbyHubs = make(map[uuid.UUID]*Hub)
-
 // Client is a middleman between the websocket connection and the hub.
 type Client struct {
 	user database.User
@@ -50,6 +47,10 @@ type Client struct {
 
 	// The websocket connection.
 	conn *websocket.Conn
+
+	// Context for the lifetime of the connection, cancelled when readPump exits.
+	ctx    context.Context
+	cancel context.CancelFunc
 
 	// Buffered channel of outbound messages.
 	send chan []byte
@@ -62,21 +63,15 @@ type Client struct {
 // reads from this goroutine.
 func (c *Client) readPump() {
 	defer func() {
-		c.hub.unregister <- c
-		c.conn.Close()
+		c.hub.unregisterClient(c)
+		c.cancel()
+		c.conn.CloseNow()
 	}()
 	c.conn.SetReadLimit(maxMessageSize)
-	c.conn.SetReadDeadline(time.Now().Add(pongWait))
-	c.conn.SetPongHandler(func(string) error { c.conn.SetReadDeadline(time.Now().Add(pongWait)); return nil })
 	for {
-		_, message, err := c.conn.ReadMessage()
+		_, message, err := c.conn.Read(c.ctx)
 		if err != nil {
-			if websocket.IsUnexpectedCloseError(
-				err,
-				websocket.CloseNormalClosure,
-				websocket.CloseGoingAway,
-				websocket.CloseAbnormalClosure,
-			) {
+			if isUnexpectedReadError(err) {
 				log.Printf("error: %v", err)
 			}
 			break
@@ -86,7 +81,7 @@ func (c *Client) readPump() {
 			message = []byte(string(runes[:maxChatLength]))
 		}
 		message = []byte("<green>" + html.EscapeString(c.user.Name) + "</>: " + html.EscapeString(string(message)))
-		c.hub.broadcast <- message
+		LobbyBroadcast(c.hub.lobbyId, string(message))
 	}
 }
 
@@ -99,33 +94,50 @@ func (c *Client) writePump() {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
-		c.conn.Close()
+		c.conn.CloseNow()
 	}()
 	for {
 		select {
 		case message, ok := <-c.send:
-			c.conn.SetWriteDeadline(time.Now().Add(writeWait))
 			if !ok {
 				// The hub closed the channel.
-				c.conn.WriteMessage(websocket.CloseMessage, []byte{})
+				_ = c.conn.Close(websocket.StatusNormalClosure, "")
 				return
 			}
 
-			w, err := c.conn.NextWriter(websocket.TextMessage)
+			ctx, cancel := context.WithTimeout(c.ctx, writeWait)
+			err := c.conn.Write(ctx, websocket.MessageText, message)
+			cancel()
 			if err != nil {
 				return
 			}
-			_, _ = w.Write(message)
-
-			if err := w.Close(); err != nil {
-				return
-			}
 		case <-ticker.C:
-			c.conn.SetWriteDeadline(time.Now().Add(writeWait))
-			if err := c.conn.WriteMessage(websocket.PingMessage, nil); err != nil {
+			// Ping blocks until the pong is received (readPump must be reading).
+			ctx, cancel := context.WithTimeout(c.ctx, pongWait)
+			err := c.conn.Ping(ctx)
+			cancel()
+			if err != nil {
 				return
 			}
+		case <-c.ctx.Done():
+			return
 		}
+	}
+}
+
+// isUnexpectedReadError reports whether a read error is worth logging,
+// filtering out normal closes and abrupt client disconnects.
+func isUnexpectedReadError(err error) bool {
+	switch websocket.CloseStatus(err) {
+	case websocket.StatusNormalClosure, websocket.StatusGoingAway, websocket.StatusNoStatusRcvd:
+		return false
+	case -1:
+		return !errors.Is(err, io.EOF) &&
+			!errors.Is(err, io.ErrUnexpectedEOF) &&
+			!errors.Is(err, net.ErrClosed) &&
+			!errors.Is(err, context.Canceled)
+	default:
+		return true
 	}
 }
 
@@ -160,25 +172,22 @@ func ServeWs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if _, ok := lobbyHubs[lobbyId]; !ok {
-		newHub := newHub(lobbyId)
-		go newHub.run()
-		lobbyHubs[lobbyId] = newHub
-	}
-	hub := lobbyHubs[lobbyId]
-
-	conn, err := upgrader.Upgrade(w, r, nil)
+	conn, err := websocket.Accept(w, r, nil)
 	if err != nil {
 		log.Println(err)
 		return
 	}
+
+	// Not derived from r.Context(), which is cancelled once this handler returns.
+	ctx, cancel := context.WithCancel(context.Background())
 	client := &Client{
-		hub:  hub,
-		conn: conn,
-		send: make(chan []byte, 256),
-		user: user,
+		conn:   conn,
+		ctx:    ctx,
+		cancel: cancel,
+		send:   make(chan []byte, 256),
+		user:   user,
 	}
-	client.hub.register <- client
+	registerClient(lobbyId, client)
 
 	// Allow collection of memory referenced by the caller by doing all work in
 	// new goroutines.
