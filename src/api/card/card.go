@@ -1,8 +1,9 @@
 package apiCard
 
 import (
+	"errors"
+	"fmt"
 	"html/template"
-	"io"
 	"net/http"
 	"regexp"
 	"strings"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/grantfbarnes/card-judge/api"
 	"github.com/grantfbarnes/card-judge/database"
+	"github.com/grantfbarnes/card-judge/helper"
 	"github.com/grantfbarnes/card-judge/static"
 )
 
@@ -260,8 +262,15 @@ func SetImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = r.ParseMultipartForm(32 << 20) // 32 MB max memory
+	r.Body = http.MaxBytesReader(w, r.Body, helper.MaxByteSizeUpload)
+	err = r.ParseMultipartForm(helper.MaxByteSizeUpload)
 	if err != nil {
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			w.WriteHeader(http.StatusRequestEntityTooLarge)
+			_, _ = fmt.Fprintf(w, "Image cannot be larger than %.2f MB.", helper.MaxByteSizeUpload/1_000_000.0)
+			return
+		}
 		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte("Failed to parse form."))
 		return
@@ -304,16 +313,10 @@ func SetImage(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		defer imageFile.Close()
 
-		imageBytes, err = io.ReadAll(imageFile)
+		imageBytes, err = helper.GetImageFileBytes(imageFile)
 		if err != nil {
 			w.WriteHeader(http.StatusBadRequest)
-			_, _ = w.Write([]byte("Failed to get image bytes."))
-			return
-		}
-
-		if len(imageBytes) > 65000 {
-			w.WriteHeader(http.StatusBadRequest)
-			_, _ = w.Write([]byte("Image cannot be over 65 KB in size"))
+			_, _ = w.Write([]byte(err.Error()))
 			return
 		}
 	}

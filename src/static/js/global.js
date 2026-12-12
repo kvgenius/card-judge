@@ -1,3 +1,17 @@
+let loadingTimeout;
+
+document.addEventListener("htmx:beforeRequest", () => {
+    clearTimeout(loadingTimeout);
+    loadingTimeout = setTimeout(() => {
+        document.getElementById("loading-dialog").showModal();
+    }, 200);
+});
+
+document.addEventListener("htmx:afterRequest", () => {
+    clearTimeout(loadingTimeout);
+    document.getElementById("loading-dialog").close();
+});
+
 document.addEventListener("htmx:beforeOnLoad", function (event) {
     // always swap htmx response even if event.detail.xhr.status != 200
     event.detail.shouldSwap = true;
