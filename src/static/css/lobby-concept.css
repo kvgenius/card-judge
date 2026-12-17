@@ -1,0 +1,583 @@
+/*
+ * Lobby game board: design concept (proof of concept only, not wired to a route).
+ *
+ * Rules this file keeps to:
+ *   - Colors come only from the theme variables in colors.css (plus black, which
+ *     the existing styles already use for borders and the dialog backdrop), so the
+ *     concept follows every user color theme with no new palette.
+ *   - Font stays Arial (global.css); icons are the Bootstrap Icons base.html loads.
+ *   - Buttons, inputs, links and chat colors keep their existing styles untouched.
+ *   - Everything is scoped under #concept-lobby so no existing page is affected.
+ */
+
+#concept-lobby {
+    --concept-radius: 14px;
+    --concept-card-w: 138px;
+    --concept-card-h: 180px;
+    --concept-line: color-mix(in srgb, var(--color-text) 14%, transparent);
+    --concept-soft: color-mix(in srgb, var(--color-text) 60%, transparent);
+
+    height: calc(100vh - 90px);
+    min-height: 720px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "hud hud"
+        "table rail"
+        "hand rail";
+    gap: 14px;
+}
+
+/* ---------- shared panel look ---------- */
+
+#concept-lobby .concept-panel {
+    background: var(--color-bg-hover);
+    border: 1px solid var(--concept-line);
+    border-radius: var(--concept-radius);
+    box-shadow: 0 10px 30px -18px black;
+}
+
+#concept-lobby .concept-eyebrow {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--concept-soft);
+}
+
+/* ---------- HUD ---------- */
+
+#concept-hud {
+    grid-area: hud;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 10px 18px;
+}
+
+#concept-hud .concept-hud-title {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+#concept-hud .concept-hud-title small {
+    font-weight: normal;
+    color: var(--concept-soft);
+    margin-left: 8px;
+    font-size: 14px;
+}
+
+#concept-timer {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    min-width: 240px;
+}
+
+#concept-timer .concept-timer-value {
+    font-size: 26px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+#concept-timer .concept-timer-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 6px;
+    background: var(--concept-line);
+    overflow: hidden;
+}
+
+#concept-timer .concept-timer-fill {
+    height: 100%;
+    width: 62%;
+    border-radius: 6px;
+    background: var(--color-accent-green);
+}
+
+#concept-hud .concept-hud-right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 18px;
+}
+
+#concept-hud .concept-stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+}
+
+#concept-hud .concept-stat b {
+    font-size: 16px;
+}
+
+/* ---------- table ---------- */
+
+#concept-table {
+    grid-area: table;
+    position: relative;
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        ".    top    ."
+        "left center right"
+        ".    bottom .";
+    padding: 18px;
+    border-radius: 120px;
+    background:
+        radial-gradient(ellipse at 50% 45%,
+            var(--color-primary-action-hover) 0%,
+            var(--color-primary-action) 55%,
+            var(--color-top-bar-bg) 100%);
+    border: 10px solid var(--color-top-bar-bg);
+    box-shadow:
+        inset 0 0 0 2px var(--concept-line),
+        inset 0 0 60px -10px black,
+        0 24px 40px -28px black;
+}
+
+/* ---------- seats ---------- */
+
+#concept-lobby .concept-seat {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 6px;
+    text-align: center;
+}
+
+#concept-lobby .concept-seat-top {
+    grid-area: top;
+}
+
+#concept-lobby .concept-seat-left {
+    grid-area: left;
+}
+
+#concept-lobby .concept-seat-right {
+    grid-area: right;
+}
+
+#concept-lobby .concept-seat-bottom {
+    grid-area: bottom;
+}
+
+#concept-lobby .concept-avatar {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 3px solid var(--concept-line);
+    box-shadow: 0 8px 18px -10px black;
+}
+
+#concept-lobby .concept-seat.is-judge .concept-avatar {
+    border-color: var(--color-accent-green);
+    box-shadow:
+        0 0 0 5px color-mix(in srgb, var(--color-accent-green) 25%, transparent),
+        0 8px 18px -10px black;
+}
+
+#concept-lobby .concept-seat.is-you .concept-avatar {
+    border-color: var(--color-accent-blue);
+}
+
+#concept-lobby .concept-avatar .concept-avatar-badge {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    background: var(--color-top-bar-bg);
+    border: 2px solid var(--color-bg);
+}
+
+#concept-lobby .concept-seat-name {
+    font-weight: bold;
+    font-size: 15px;
+}
+
+#concept-lobby .concept-seat-meta {
+    display: flex;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--concept-soft);
+}
+
+#concept-lobby .concept-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+    background: var(--color-bg);
+    border: 1px solid var(--concept-line);
+}
+
+#concept-lobby .concept-chip.is-played {
+    color: var(--color-accent-green);
+}
+
+#concept-lobby .concept-chip.is-waiting {
+    color: var(--color-accent-blue);
+}
+
+#concept-lobby .concept-chip.is-judge {
+    color: var(--color-accent-green);
+    border-color: var(--color-accent-green);
+}
+
+/* ---------- center: prompt + played slots ---------- */
+
+#concept-center {
+    grid-area: center;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: 34px;
+}
+
+#concept-lobby .concept-card {
+    width: var(--concept-card-w);
+    height: var(--concept-card-h);
+    box-sizing: border-box;
+    padding: 16px 14px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-weight: bold;
+    line-height: 1.3;
+    box-shadow: 0 14px 24px -14px black;
+}
+
+#concept-lobby .concept-card-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.6;
+}
+
+/* prompt card: inverted theme colors so it always reads as "the question" */
+#concept-prompt {
+    --concept-card-w: 210px;
+    --concept-card-h: 270px;
+    padding: 22px 20px;
+    font-size: 20px;
+    color: var(--color-bg);
+    background: var(--color-text);
+    transform: rotate(-2deg);
+}
+
+#concept-prompt .concept-blank {
+    display: inline-block;
+    min-width: 90px;
+    border-bottom: 3px solid currentColor;
+}
+
+#concept-prompt .concept-pick {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+#concept-slots {
+    display: grid;
+    grid-template-columns: repeat(3, var(--concept-card-w));
+    gap: 14px;
+}
+
+#concept-slots .concept-slot-label {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+/* card back: built from the theme's action colors */
+#concept-lobby .concept-card-back {
+    color: var(--color-text);
+    background:
+        repeating-linear-gradient(45deg,
+            var(--color-primary-action) 0 10px,
+            var(--color-primary-action-hover) 10px 20px);
+    border: 6px solid var(--color-bg);
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    letter-spacing: 0.05em;
+}
+
+#concept-lobby .concept-card-back span {
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--color-bg);
+}
+
+#concept-lobby .concept-card-empty {
+    background: transparent;
+    border: 2px dashed var(--concept-soft);
+    box-shadow: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 13px;
+    font-weight: normal;
+    color: var(--color-text);
+    gap: 10px;
+}
+
+#concept-lobby .concept-card-empty .bi {
+    font-size: 22px;
+}
+
+/* ---------- hand ---------- */
+
+#concept-hand {
+    grid-area: hand;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 18px;
+    padding: 12px 18px 14px;
+    overflow: hidden;
+}
+
+#concept-hand .concept-hand-head {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+#concept-fan {
+    display: flex;
+    justify-content: center;
+    padding-top: 30px;
+    height: calc(var(--concept-card-h) + 24px);
+    overflow: visible;
+}
+
+#concept-fan .concept-card {
+    --i: 0;
+    margin: 0 -14px;
+    font-size: 15px;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 2px solid var(--concept-line);
+    transform-origin: 50% 140%;
+    transform: rotate(calc(var(--i) * 3deg)) translateY(calc(var(--i) * var(--i) * 1.5px));
+    transition: transform 0.18s ease, border-color 0.18s ease;
+    cursor: pointer;
+}
+
+#concept-fan .concept-card:hover {
+    transform: rotate(calc(var(--i) * 3deg)) translateY(-18px);
+    border-color: var(--color-accent-blue);
+    z-index: 2;
+}
+
+#concept-fan .concept-card.is-selected {
+    transform: rotate(0deg) translateY(-26px);
+    border-color: var(--color-accent-blue);
+    box-shadow:
+        0 0 0 4px color-mix(in srgb, var(--color-accent-blue) 30%, transparent),
+        0 22px 30px -16px black;
+    z-index: 3;
+}
+
+#concept-hand .concept-hand-actions {
+    display: grid;
+    gap: 6px;
+    padding-bottom: 18px;
+}
+
+#concept-hand .concept-hand-actions button {
+    margin: 0;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+/* ---------- right rail ---------- */
+
+#concept-rail {
+    grid-area: rail;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 14px;
+    min-height: 0;
+}
+
+#concept-rail .concept-panel {
+    padding: 14px 16px;
+}
+
+#concept-rail .concept-rail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+#concept-score {
+    display: grid;
+    gap: 8px;
+}
+
+#concept-score .concept-score-row {
+    display: grid;
+    grid-template-columns: 18px 30px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+#concept-score .concept-score-rank {
+    color: var(--concept-soft);
+    font-weight: bold;
+}
+
+#concept-score .concept-mini-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: bold;
+    background: var(--color-bg);
+    border: 2px solid var(--concept-line);
+}
+
+#concept-score .concept-score-bar {
+    grid-column: 3 / -1;
+    height: 4px;
+    margin-top: -4px;
+    border-radius: 4px;
+    background: var(--concept-line);
+    overflow: hidden;
+}
+
+#concept-score .concept-score-bar span {
+    display: block;
+    height: 100%;
+    background: var(--color-accent-blue);
+}
+
+#concept-score .concept-score-row.is-leader .concept-score-bar span {
+    background: var(--color-accent-green);
+}
+
+#concept-credits {
+    display: grid;
+    gap: 8px;
+}
+
+#concept-credits .concept-credit-total {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+#concept-credits .concept-specials {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+#concept-credits .concept-specials button {
+    margin: 0;
+    padding: 8px 6px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+}
+
+#concept-credits .concept-specials button small {
+    opacity: 0.7;
+}
+
+#concept-chat {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+}
+
+#concept-chat .concept-chat-log {
+    overflow-y: auto;
+    font-size: 13px;
+    line-height: 1.5;
+    display: grid;
+    align-content: end;
+    gap: 4px;
+}
+
+#concept-chat .concept-chat-log b {
+    color: var(--color-text);
+}
+
+#concept-chat form {
+    display: flex;
+    margin-top: 8px;
+}
+
+#concept-chat input[type="text"] {
+    flex: 1;
+    margin: 0 6px 0 0;
+    border: 1px solid var(--concept-line);
+}
+
+#concept-chat input[type="submit"] {
+    margin: 0;
+}
+
+/* ---------- narrow screens ---------- */
+
+@media screen and (max-width: 1080px) {
+    #concept-lobby {
+        height: auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "hud"
+            "table"
+            "hand"
+            "rail";
+    }
+
+    #concept-table {
+        border-radius: 40px;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "top    top"
+            "center center"
+            "left   right"
+            "bottom bottom";
+        gap: 16px;
+    }
+
+    #concept-center {
+        grid-template-columns: auto;
+        justify-items: center;
+    }
+}

@@ -1,0 +1,259 @@
+{{define "body"}}
+<!--
+    Lobby game board: design concept (proof of concept only).
+    Static placeholder data for a 4-player round; not wired to a route or to the
+    lobby APIs. Uses only existing styles (colors.css theme variables, global.css,
+    lobby.css animations) plus the scoped layout in lobby-concept.css.
+-->
+<link
+    rel="stylesheet"
+    href="/static/css/lobby.css"
+/>
+<link
+    rel="stylesheet"
+    href="/static/css/lobby-concept.css"
+/>
+<div id="concept-lobby">
+
+    <!-- HUD -->
+    <div
+        id="concept-hud"
+        class="concept-panel"
+    >
+        <div>
+            <div class="concept-eyebrow">Lobby</div>
+            <div class="concept-hud-title">
+                Friday Night Cards
+                <small>Round 7</small>
+            </div>
+        </div>
+        <div id="concept-timer">
+            <div class="concept-eyebrow">
+                <span class="bi bi-stopwatch"></span>
+                Round Timer
+            </div>
+            <div class="concept-timer-value">0:37</div>
+            <div class="concept-timer-track">
+                <div class="concept-timer-fill"></div>
+            </div>
+        </div>
+        <div class="concept-hud-right">
+            <div class="concept-stat" title="Prompt cards left in the draw pile">
+                <span class="bi bi-square-fill"></span>
+                <b>84</b> Prompt
+            </div>
+            <div class="concept-stat" title="Response cards left in the draw pile">
+                <span class="bi bi-square"></span>
+                <b>412</b> Response
+            </div>
+            <button title="Flip the Table!">
+                <span class="bi bi-table"></span>
+                Flip
+            </button>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div id="concept-table">
+
+        <div class="concept-seat concept-seat-top is-judge">
+            <div class="concept-avatar">
+                RB
+                <span class="concept-avatar-badge bi bi-award-fill"></span>
+            </div>
+            <div class="concept-seat-name">Riley</div>
+            <span class="concept-chip is-judge">
+                <span class="bi bi-award-fill"></span>
+                Judging
+            </span>
+            <div class="concept-seat-meta">
+                <span><span class="bi bi-trophy"></span> 4</span>
+                <span><span class="bi bi-coin"></span> 2</span>
+            </div>
+        </div>
+
+        <div class="concept-seat concept-seat-left">
+            <div class="concept-avatar">
+                SM
+                <span class="concept-avatar-badge bi bi-fire" title="Win streak"></span>
+            </div>
+            <div class="concept-seat-name">Sam</div>
+            <span class="concept-chip is-played">
+                <span class="bi bi-check-circle-fill"></span>
+                Played
+            </span>
+            <div class="concept-seat-meta">
+                <span><span class="bi bi-trophy"></span> 3</span>
+                <span><span class="bi bi-coin"></span> 1</span>
+            </div>
+        </div>
+
+        <div id="concept-center">
+            <div
+                id="concept-prompt"
+                class="concept-card"
+            >
+                <div>
+                    The group chat went silent the moment I sent
+                    <span class="concept-blank">&nbsp;</span>.
+                </div>
+                <div class="concept-card-foot">
+                    <span class="concept-pick">Pick 1</span>
+                    <span style="margin-left: auto">Card Judge</span>
+                </div>
+            </div>
+
+            <div id="concept-slots">
+                <div class="concept-eyebrow concept-slot-label">Responses &middot; 2 of 3 in</div>
+                <div class="concept-card concept-card-back">
+                    <span>CJ</span>
+                </div>
+                <div class="concept-card concept-card-back">
+                    <span>CJ</span>
+                </div>
+                <div class="concept-card concept-card-empty">
+                    <span class="bi bi-hourglass-split flipflop"></span>
+                    Waiting on you
+                </div>
+            </div>
+        </div>
+
+        <div class="concept-seat concept-seat-right">
+            <div class="concept-avatar">JT</div>
+            <div class="concept-seat-name">Jordan</div>
+            <span class="concept-chip is-played">
+                <span class="bi bi-check-circle-fill"></span>
+                Played
+            </span>
+            <div class="concept-seat-meta">
+                <span><span class="bi bi-trophy"></span> 1</span>
+                <span><span class="bi bi-coin"></span> 5</span>
+            </div>
+        </div>
+
+        <div class="concept-seat concept-seat-bottom is-you">
+            <span class="concept-chip is-waiting">
+                <span class="bi bi-hand-index pulse"></span>
+                Your turn: pick a card
+            </span>
+        </div>
+    </div>
+
+    <!-- HAND -->
+    <div
+        id="concept-hand"
+        class="concept-panel"
+    >
+        <div class="concept-hand-head">
+            <div class="concept-eyebrow">Your Hand &middot; 7 cards</div>
+            <div class="concept-eyebrow">Alex &middot; <span class="bi bi-trophy"></span> 2 wins</div>
+        </div>
+        <div id="concept-fan">
+            <div class="concept-card" style="--i: -3">A strongly worded spreadsheet.<div class="concept-card-foot">Card Judge</div></div>
+            <div class="concept-card" style="--i: -2">My entire search history.<div class="concept-card-foot">Card Judge</div></div>
+            <div class="concept-card" style="--i: -1">Forty-seven voice memos.<div class="concept-card-foot">Card Judge</div></div>
+            <div class="concept-card is-selected" style="--i: 0">A photo of my cat wearing a tiny business suit.<div class="concept-card-foot">Card Judge</div></div>
+            <div class="concept-card" style="--i: 1">The reply-all heard round the world.<div class="concept-card-foot">Card Judge</div></div>
+            <div class="concept-card" style="--i: 2">A single, unexplained "k".<div class="concept-card-foot">Card Judge</div></div>
+            <div class="concept-card" style="--i: 3">Grandma's surprisingly spicy meme.<div class="concept-card-foot">Card Judge</div></div>
+        </div>
+        <div class="concept-hand-actions">
+            <button>
+                <span class="bi bi-send-fill"></span>
+                Play Card
+            </button>
+            <button>
+                <span class="bi bi-trash"></span>
+                Discard
+            </button>
+        </div>
+    </div>
+
+    <!-- RIGHT RAIL -->
+    <div id="concept-rail">
+        <div class="concept-panel">
+            <div class="concept-rail-head">
+                <div class="concept-eyebrow">Scoreboard</div>
+                <span class="concept-eyebrow">First to 7</span>
+            </div>
+            <div id="concept-score">
+                <div class="concept-score-row is-leader">
+                    <span class="concept-score-rank">1</span>
+                    <span class="concept-mini-avatar">RB</span>
+                    <span>Riley <span class="bi bi-award-fill lobby-chat-message-green" title="Judge"></span></span>
+                    <b>4</b>
+                    <div class="concept-score-bar"><span style="width: 57%"></span></div>
+                </div>
+                <div class="concept-score-row">
+                    <span class="concept-score-rank">2</span>
+                    <span class="concept-mini-avatar">SM</span>
+                    <span>Sam</span>
+                    <b>3</b>
+                    <div class="concept-score-bar"><span style="width: 43%"></span></div>
+                </div>
+                <div class="concept-score-row">
+                    <span class="concept-score-rank">3</span>
+                    <span class="concept-mini-avatar">AL</span>
+                    <span>Alex (you)</span>
+                    <b>2</b>
+                    <div class="concept-score-bar"><span style="width: 29%"></span></div>
+                </div>
+                <div class="concept-score-row">
+                    <span class="concept-score-rank">4</span>
+                    <span class="concept-mini-avatar">JT</span>
+                    <span>Jordan</span>
+                    <b>1</b>
+                    <div class="concept-score-bar"><span style="width: 14%"></span></div>
+                </div>
+            </div>
+            <br />
+            <div class="concept-eyebrow">Up next to judge</div>
+            <div style="margin-top: 6px; font-size: 14px">Sam &rarr; Alex &rarr; Jordan</div>
+        </div>
+
+        <div class="concept-panel">
+            <div id="concept-credits">
+                <div class="concept-rail-head" style="margin-bottom: 0">
+                    <div class="concept-eyebrow">Credits</div>
+                    <a href="#">History</a>
+                </div>
+                <div class="concept-credit-total">
+                    <span class="bi bi-coin"></span> 3
+                </div>
+                <div class="concept-specials">
+                    <button><span><span class="bi bi-dice-5"></span> Gamble</span><small>1</small></button>
+                    <button><span><span class="bi bi-graph-up-arrow"></span> Bet Win</span><small>1</small></button>
+                    <button><span><span class="bi bi-magic"></span> Wild</span><small>2</small></button>
+                    <button><span><span class="bi bi-search"></span> Find</span><small>2</small></button>
+                </div>
+            </div>
+        </div>
+
+        <div
+            id="concept-chat"
+            class="concept-panel"
+        >
+            <div class="concept-rail-head">
+                <div class="concept-eyebrow">Table Talk</div>
+            </div>
+            <div class="concept-chat-log">
+                <div class="lobby-chat-message-green">Riley won round 6!</div>
+                <div><b>Sam:</b> that was rigged</div>
+                <div><b>Jordan:</b> no notes, deserved</div>
+                <div class="lobby-chat-message-blue">Riley is now the judge.</div>
+                <div><b>Riley:</b> impress me</div>
+            </div>
+            <form onsubmit="return false">
+                <input
+                    type="text"
+                    placeholder="Send a message..."
+                />
+                <input
+                    type="submit"
+                    value="Send"
+                />
+            </form>
+        </div>
+    </div>
+</div>
+{{end}}
