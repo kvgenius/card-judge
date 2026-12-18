@@ -27,7 +27,21 @@ func Home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_ = tmpl.ExecuteTemplate(w, "base", basePageData)
+	type data struct {
+		api.BasePageData
+		BackupLastGameDate string
+	}
+
+	homeData := data{
+		BasePageData: basePageData,
+	}
+
+	lastGameDate, err := database.GetBackupLastGameDate()
+	if err == nil && lastGameDate.Valid {
+		homeData.BackupLastGameDate = lastGameDate.Time.Format("Jan 2, 2006 3:04 PM")
+	}
+
+	_ = tmpl.ExecuteTemplate(w, "base", homeData)
 }
 
 func About(w http.ResponseWriter, r *http.Request) {

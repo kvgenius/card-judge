@@ -36,6 +36,9 @@
         </div>
         {{end}}
     </div>
+    {{if .BackupLastGameDate}}
+    <p>Last game in this backup: {{.BackupLastGameDate}}</p>
+    {{end}}
 </div>
 <div class="bottom-padding"></div>
 {{end}}
