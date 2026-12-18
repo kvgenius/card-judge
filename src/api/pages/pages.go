@@ -36,9 +36,11 @@ func Home(w http.ResponseWriter, r *http.Request) {
 		BasePageData: basePageData,
 	}
 
-	lastGameDate, err := database.GetBackupLastGameDate()
-	if err == nil && lastGameDate.Valid {
-		homeData.BackupLastGameDate = lastGameDate.Time.Format("Jan 2, 2006 3:04 PM")
+	if basePageData.LoggedIn {
+		lastGameDate, err := database.GetBackupLastGameDate()
+		if err == nil && lastGameDate.Valid {
+			homeData.BackupLastGameDate = lastGameDate.Time.Format("Jan 2, 2006 3:04 PM")
+		}
 	}
 
 	_ = tmpl.ExecuteTemplate(w, "base", homeData)
