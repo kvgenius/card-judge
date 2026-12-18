@@ -15,7 +15,7 @@ button {
     margin-top: 20px;
 }
 
-#home-backup-date {
+#backup-last-game-date {
     position: fixed;
     right: 10px;
     bottom: 8px;

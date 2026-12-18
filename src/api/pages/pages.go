@@ -1,6 +1,7 @@
 package apiPages
 
 import (
+	"database/sql"
 	"fmt"
 	"html/template"
 	"net/http"
@@ -29,7 +30,7 @@ func Home(w http.ResponseWriter, r *http.Request) {
 
 	type data struct {
 		api.BasePageData
-		BackupLastGameDate string
+		BackupLastGameDate sql.NullTime
 	}
 
 	homeData := data{
@@ -37,10 +38,7 @@ func Home(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if basePageData.LoggedIn {
-		lastGameDate, err := database.GetBackupLastGameDate()
-		if err == nil && lastGameDate.Valid {
-			homeData.BackupLastGameDate = lastGameDate.Time.Format("Jan 2, 2006 3:04 PM")
-		}
+		homeData.BackupLastGameDate, _ = database.GetBackupLastGameDate()
 	}
 
 	_ = tmpl.ExecuteTemplate(w, "base", homeData)
